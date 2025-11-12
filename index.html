@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>quiz 1</title>
+<style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f3f3;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        select {
+            padding: 8px;
+            margin: 15px 0;
+            font-size: 15px;
+        }
+
+        table {
+            width: 90%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0px 0px 8px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+
+        img {
+            width: 90px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Listado de Animes (API Jikan)</h1>
+
+    <label for="listaAnimes">Selecciona un anime:</label>
+    <br>
+    <select id="listaAnimes">
+        <option value="">-- Seleccionar --</option>
+    </select>
+
+    <table id="tablaAnimes">
+        <thead>
+            <tr>
+                <th>Título en inglés</th>
+                <th>Título en japonés</th>
+                <th>Imagen</th>
+                <th>Episodios</th>
+                <th>Duración</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoTabla">
+        </tbody>
+    </table>
+
+    <script>
+        let lista = document.getElementById("listaAnimes");
+        let cuerpo = document.getElementById("cuerpoTabla");
+        let datosAnimes = [];
+
+        // Ítem 1: Cargar lista con títulos desde la API
+        async function obtenerAnimes() {
+            try {
+                let respuesta = await fetch("https://api.jikan.moe/v4/top/anime?type=ona");
+                let info = await respuesta.json();
+                datosAnimes = info.data;
+
+                datosAnimes.forEach(a => {
+                    let opcion = document.createElement("option");
+                    opcion.value = a.title;
+                    opcion.textContent = a.title;
+                    lista.appendChild(opcion);
+                });
+
+                mostrarTabla(datosAnimes);
+            } catch (error) {
+                console.log("Error al cargar los animes:", error);
+            }
+        }
+
+        // Ítem 2: Mostrar tabla con la información
+        function mostrarTabla(arreglo) {
+            cuerpo.innerHTML = "";
+            arreglo.forEach(a => {
+                let fila = document.createElement("tr");
+
+                fila.innerHTML = `
+                    <td>${a.title_english || "No disponible"}</td>
+                    <td>${a.title_japanese || "No disponible"}</td>
+                    <td><img src="${a.images.jpg.image_url}" alt="imagen anime"></td>
+                    <td>${a.episodes || "N/A"}</td>
+                    <td>${a.duration || "N/A"}</td>
+                `;
+
+                cuerpo.appendChild(fila);
+            });
+        }
+
+        // Ítem 3: Evento al cambiar selección
+        lista.addEventListener("change", function() {
+            let seleccionado = lista.value;
+            if (seleccionado === "") {
+                mostrarTabla(datosAnimes);
+            } else {
+                let filtrado = datosAnimes.filter(a => a.title === seleccionado);
+                mostrarTabla(filtrado);
+            }
+        });
+
+        obtenerAnimes();
+    </script>
+
+</body>
+</html>
